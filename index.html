@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Too Many Tiny Tacos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌮</text></svg>">
+<style>
+  :root{
+    --bg1:#FFEDD5;
+    --bg2:#FFF7ED;
+    --accent:#F97316;
+    --accent-dark:#C2410C;
+    --card:#fff;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:#3b3b3b;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:980px;
+    background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.94));
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(16,24,40,0.12);
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+  }
+  .logo{
+    font-size:36px;
+    line-height:1;
+    transform-origin:center;
+    display:flex;
+    align-items:center;
+  }
+  .logo .emoji{margin-right:8px}
+  h1{margin:0;font-size:28px}
+  p.lead{margin:6px 0 18px;color:#6b7280}
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:18px;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 6px 18px rgba(16,24,40,0.06);
+  }
+
+  .counter{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .big-count{
+    font-size:72px;
+    font-weight:700;
+    color:var(--accent-dark);
+    line-height:1;
+    min-width:160px;
+    text-align:center;
+  }
+
+  .actions{display:flex;flex-direction:column;gap:10px}
+  button{
+    border:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent-dark));
+    color:white;
+    padding:12px 14px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 6px 16px rgba(249,115,22,0.2);
+  }
+  button.ghost{
+    background:transparent;
+    color:var(--accent-dark);
+    box-shadow:none;
+    border:1px solid rgba(16,24,40,0.06);
+  }
+  .small{font-size:14px;padding:8px 10px}
+
+  .facts{margin-top:12px;color:#374151}
+  .fact{
+    display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;
+  }
+
+  footer{margin-top:18px;color:#6b7280;font-size:13px}
+
+  /* rain tacos (css emoji particles) */
+  .taco-rain{
+    position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
+    overflow:hidden;
+  }
+  .taco{
+    position:absolute;
+    font-size:22px;
+    animation-name:fall;
+    animation-duration:7s;
+    animation-iteration-count:infinite;
+    transform-origin:center;
+    opacity:0.95;
+    user-select:none;
+  }
+  @keyframes fall{
+    0%{transform: translateY(-120%) rotate(0deg) scale(1)}
+    100%{transform: translateY(120vh) rotate(720deg) scale(0.8); opacity:0.95}
+  }
+
+  /* tiny-mode controls visual effect */
+  .wrap.tiny-mode .big-count{transform:scale(0.6)}
+  .wrap.tiny-mode h1{transform:scale(0.9)}
+  .logo .emoji{transform:scale(0.8)}
+
+  /* responsive */
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    .big-count{font-size:56px}
+  }
+
+  /* small tooltip */
+  .hint{font-size:13px;color:#9CA3AF}
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="taco-rain" id="tacoRain" aria-hidden="true"></div>
+
+    <header>
+      <div class="logo">
+        <div class="emoji" aria-hidden="true">🌮</div>
+        <div>
+          <h1>Too Many Tiny Tacos</h1>
+          <div class="hint">A dangerously adorable taco project</div>
+        </div>
+      </div>
+    </header>
+
+    <p class="lead">Tiny tacos, big energy. Click the taco, shrink reality, and learn a taco fact.</p>
+
+    <div class="grid">
+      <section class="card">
+        <div class="counter">
+          <div class="big-count" id="count">0</div>
+
+          <div class="actions">
+            <button id="clickTaco">Click the taco 🌮</button>
+            <button class="ghost small" id="makeTinier">Make the tacos tinier</button>
+            <button class="ghost small" id="reset">Reset</button>
+            <div class="hint">Counter is saved in your browser. Try the page on another device to show someone!</div>
+          </div>
+        </div>
+
+        <div class="facts card" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Taco Fact</strong>
+            <button class="ghost small" id="newFact">New fact</button>
+          </div>
+          <div id="factText" style="margin-top:8px;color:#374151">Tacos predate recorded taco trend cycles.</div>
+        </div>
+
+        <footer>
+          Tip: Press <strong>Make the tacos tinier</strong> repeatedly to enter "tiny mode" — everything shrinks a bit.
+        </footer>
+      </section>
+
+      <aside class="card" aria-label="side">
+        <h3 style="margin-top:0">Micro Features</h3>
+        <ul>
+          <li>Local high-score counter (stored in your browser).</li>
+          <li>Raining taco particles for ambience (toggleable).</li>
+          <li>Fun, editable taco facts — just edit the array in the JS below.</li>
+        </ul>
+
+        <hr style="margin:12px 0">
+
+        <label style="display:block;margin-bottom:8px"><strong>Raining tacos</strong></label>
+        <button class="ghost small" id="toggleRain">Toggle rain</button>
+
+        <div style="margin-top:12px">
+          <label class="hint">Want to change the emoji used? Open the file and change the "tacoEmoji" variable in the script.</label>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // --- configurable bits ---
+  const tacoEmoji = "🌮";
+  const tacoFacts = [
+    "Tacos likely originated in Mexico long before tacos were trendy.",
+    "The word 'taco' originally referred to a type of charge used in mining.",
+    "There are more taco variations than shoes in my closet.",
+    "Tiny tacos are not recognized by the International Taco Council (yet).",
+    "Taco Bell tested a 'taco pizza' concept in some places — chaos ensued."
+  ];
+  // --------------------------
+
+  // state
+  const countEl = document.getElementById('count');
+  const factEl = document.getElementById('factText');
+  const wrap = document.getElementById('wrap');
+  const tacoRain = document.getElementById('tacoRain');
+
+  const storageKey = 'tooManyTinyTacos.count';
+  const tinyLevelKey = 'tooManyTinyTacos.tinyLevel';
+  const rainKey = 'tooManyTinyTacos.rainOn';
+
+  let count = parseInt(localStorage.getItem(storageKey) || '0',10);
+  let tinyLevel = parseInt(localStorage.getItem(tinyLevelKey) || '0',10); // 0..n
+  let rainOn = (localStorage.getItem(rainKey) === 'true');
+
+  // init UI
+  function renderCount(){ countEl.textContent = count.toLocaleString() }
+  function renderTiny(){ 
+    if(tinyLevel>0) wrap.classList.add('tiny-mode'); else wrap.classList.remove('tiny-mode');
+  }
+  function renderRain(){ if(rainOn) startRain(); else stopRain(); }
+
+  renderCount();
+  renderTiny();
+  renderRain();
+
+  // click taco -> increment
+  document.getElementById('clickTaco').addEventListener('click', ()=>{
+    count++;
+    localStorage.setItem(storageKey,String(count));
+    renderCount();
+    // quick pulse
+    countEl.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:320, easing:'ease-out'});
+  });
+
+  // make tinier
+  document.getElementById('makeTinier').addEventListener('click', ()=>{
+    tinyLevel = Math.max(0, Math.min(10, tinyLevel + 1)); // cap
+    localStorage.setItem(tinyLevelKey,String(tinyLevel));
+    renderTiny();
+    // playful confetti tacos :)
+    spawnTacos(6, {speed:1500, size: 18 - tinyLevel});
+  });
+
+  // reset
+  document.getElementById('reset').addEventListener('click', ()=>{
+    if(!confirm('Reset your taco count and tiny mode?')) return;
+    count = 0; tinyLevel = 0; rainOn = false;
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem(tinyLevelKey);
+    localStorage.removeItem(rainKey);
+    renderCount(); renderTiny(); renderRain();
+  });
+
+  // random fact
+  function setRandomFact(){
+    factEl.textContent = tacoFacts[Math.floor(Math.random()*tacoFacts.length)];
+  }
+  document.getElementById('newFact').addEventListener('click', setRandomFact);
+  setRandomFact();
+
+  // rain toggle
+  document.getElementById('toggleRain').addEventListener('click', ()=>{
+    rainOn = !rainOn;
+    localStorage.setItem(rainKey, String(rainOn));
+    renderRain();
+  });
+
+  // taco rain logic (DOM particle system)
+  let rainInterval = null;
+  function spawnTacos(amount, opts = {}) {
+    const count = amount || 20;
+    for(let i=0;i<count;i++){
+      const el = document.createElement('div');
+      el.className = 'taco';
+      el.textContent = tacoEmoji;
+      const size = (opts.size ? Math.max(10,opts.size) : (12 + Math.random()*22));
+      el.style.fontSize = size + 'px';
+      el.style.left = (Math.random()*100) + '%';
+      const dur = (opts.speed ? opts.speed/1000 : 5 + Math.random()*4) + 's';
+      el.style.animationDuration = dur;
+      // random delay so they're not synchronized
+      el.style.animationDelay = (Math.random()*-6)+'s';
+      tacoRain.appendChild(el);
+      // remove after some time to avoid DOM bloat
+      setTimeout(()=>{ el.remove(); }, (parseFloat(dur)*1000)+2000);
+    }
+  }
+
+  function startRain(){
+    // spawn continuously
+    if(rainInterval) clearInterval(rainInterval);
+    spawnTacos(15);
+    rainInterval = setInterval(()=>spawnTacos(8), 1100);
+    document.getElementById('toggleRain').textContent = 'Stop rain';
+  }
+  function stopRain(){
+    if(rainInterval) clearInterval(rainInterval);
+    rainInterval = null;
+    // clear existing tacos
+    tacoRain.innerHTML = '';
+    document.getElementById('toggleRain').textContent = 'Start rain';
+  }
+
+  // read persisted values
+  if(rainOn) startRain();
+
+  // bonus: click the big count to spawn tacos
+  countEl.addEventListener('click', ()=>spawnTacos(18));
+
+  // small accessibility tweak: allow space to click main button
+  document.addEventListener('keydown', (e)=>{
+    if(e.code === 'Space'){ document.getElementById('clickTaco').click(); e.preventDefault(); }
+  });
+
+  // expose for console debugging (optional)
+  window.TinyTacos = {
+    getCount: ()=>count,
+    setCount: (n)=>{ count = +n; localStorage.setItem(storageKey,String(count)); renderCount(); }
+  };
+})();
+</script>
+</body>
+</html>
